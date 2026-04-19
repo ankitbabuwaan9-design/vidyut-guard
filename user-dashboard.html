@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Vidyut Guard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-cover: url('user-dashboard-bg.jpg');
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            color: #f1f5f9;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: #0b1224 var(--bg-cover) center center / cover no-repeat;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(165deg, rgba(11, 18, 36, 0.88), rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.92));
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 22px 18px 36px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .user-block {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            background: linear-gradient(145deg, #4facfe, #00f2fe);
+            color: #0b3a5c;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .avatar-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 28px rgba(79, 172, 254, 0.35);
+        }
+
+        .user-text .user-id {
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: rgba(241, 245, 249, 0.65);
+            margin-bottom: 2px;
+        }
+
+        .user-text .user-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .top-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .pill-btn {
+            color: #fff;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .pill-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 50;
+        }
+
+        .drawer-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: min(360px, 92vw);
+            height: 100%;
+            background: rgba(15, 23, 42, 0.96);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
+            transform: translateX(-105%);
+            transition: transform 0.28s ease;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 20px 28px;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .drawer-head h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .icon-btn {
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .drawer-scroll {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 4px;
+        }
+
+        .detail-row {
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .detail-row span {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(241, 245, 249, 0.55);
+            margin-bottom: 4px;
+        }
+
+        .detail-row strong {
+            font-size: 0.95rem;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .wallet-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 70;
+            padding: 18px;
+        }
+
+        .wallet-modal-overlay.open {
+            display: flex;
+        }
+
+        .wallet-modal {
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 22px;
+            padding: 24px 26px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .wallet-modal h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .wallet-modal .balance {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 12px 0;
+            color: #7dd3fc;
+        }
+
+        .wallet-modal .meter-bar {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.12);
+            margin-top: 10px;
+        }
+
+        .wallet-modal .meter-fill {
+            height: 100%;
+            width: 68%;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+        }
+
+        .wallet-modal .muted {
+            font-size: 0.88rem;
+            color: rgba(241, 245, 249, 0.65);
+            line-height: 1.5;
+        }
+
+        .wallet-actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .center-panel {
+            max-width: 560px;
+            margin: 0 auto 28px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 24px;
+            padding: 28px 24px 26px;
+            backdrop-filter: blur(12px);
+        }
+
+        .center-panel h2 {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+        }
+
+        .center-panel .muted {
+            color: rgba(241, 245, 249, 0.7);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            line-height: 1.55;
+        }
+
+        .live-units {
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .live-label {
+            font-size: 0.88rem;
+            color: rgba(241, 245, 249, 0.65);
+            margin-top: 6px;
+        }
+
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            margin-right: 6px;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.9); }
+        }
+
+        .submit-status {
+            margin-top: 14px;
+            font-size: 0.86rem;
+            color: rgba(241, 245, 249, 0.72);
+        }
+
+        .chart-section {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 22px 22px 18px;
+            backdrop-filter: blur(12px);
+        }
+
+        .chart-section h2 {
+            font-size: 1.08rem;
+            margin-bottom: 6px;
+        }
+
+        .chart-section .hint {
+            font-size: 0.85rem;
+            color: rgba(241, 245, 249, 0.62);
+            margin-bottom: 16px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 300px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (max-width: 520px) {
+            .live-units { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="topbar">
+            <div class="user-block">
+                <button type="button" class="avatar-btn" id="avatarBtn" title="Your profile" aria-expanded="false" aria-controls="userDrawer">U</button>
+                <div class="user-text">
+                    <div class="user-id" id="headerUserId">User ID</div>
+                    <div class="user-name" id="headerUserName">Name</div>
+                </div>
+            </div>
+            <div class="top-actions">
+                <a class="pill-btn" href="index.html">Back to home</a>
+                <button type="button" class="pill-btn" id="walletBtn">Wallet</button>
+            </div>
+        </header>
+
+        <section class="center-panel">
+            <h2><span class="pulse-dot"></span>Live light use (units)</h2>
+            <p class="muted">Estimated live consumption for today. Usage is saved automatically every 24 hours.</p>
+            <div class="live-units" id="liveUnits">0.0</div>
+            <div class="live-label">units · today</div>
+            <div class="submit-status" id="submitStatus">Next auto submit in 24 hours.</div>
+        </section>
+
+        <section class="chart-section">
+            <h2>Weekly daily light use (bar chart)</h2>
+            <p class="hint">Each bar is total units recorded for that day of the week.</p>
+            <div class="chart-box">
+                <canvas id="weeklyBarChart" width="720" height="360"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+    <aside class="drawer" id="userDrawer" role="dialog" aria-label="User details">
+        <div class="drawer-head">
+            <h2>Your details</h2>
+            <button type="button" class="icon-btn" id="drawerClose" aria-label="Close">×</button>
+        </div>
+        <div class="drawer-scroll">
+            <div class="detail-row"><span>User ID</span><strong id="drawerUserId">—</strong></div>
+            <div class="detail-row"><span>Full name</span><strong id="drawerName">—</strong></div>
+            <div class="detail-row"><span>Email</span><strong id="drawerEmail">—</strong></div>
+            <div class="detail-row"><span>Phone</span><strong id="drawerPhone">—</strong></div>
+            <div class="detail-row"><span>Role</span><strong id="drawerRole">—</strong></div>
+            <div class="detail-row"><span>Department</span><strong id="drawerDepartment">—</strong></div>
+        </div>
+    </aside>
+
+    <div class="wallet-modal-overlay" id="walletModal" role="dialog" aria-modal="true" aria-labelledby="walletTitle">
+        <div class="wallet-modal">
+            <h3 id="walletTitle">Recharge meter balance</h3>
+            <p class="muted">Money remaining on your prepaid / rechargeable meter.</p>
+            <div class="balance" id="walletModalBalance">Rs. 0</div>
+            <p class="muted">Estimated days left: <strong id="walletModalDays">—</strong></p>
+            <div class="meter-bar"><div class="meter-fill" id="walletModalMeterFill"></div></div>
+            <div class="wallet-actions">
+                <button type="button" class="pill-btn" id="walletModalClose">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultProfile = {
+            name: 'User Name',
+            email: 'user@example.com',
+            phone: 'Not added',
+            role: 'Regular User',
+            department: 'Residential',
+            userId: ''
+        };
+
+        const defaultUsage = {
+            walletBalance: 1850,
+            meterPercent: 68,
+            meterDaysLeft: 8,
+            dailyUnits: 16.4,
+            weekly: [11, 13, 14, 16, 15, 18, 16.4],
+            lastSubmittedAt: null,
+            liveBase: null
+        };
+
+        const TWENTY_FOUR_H = 24 * 60 * 60 * 1000;
+        let liveTimer = null;
+        let autoCheckTimer = null;
+
+        function loadStoredData() {
+            const savedProfile = JSON.parse(localStorage.getItem('vidyutUserProfile') || 'null') || { ...defaultProfile };
+            const savedUsage = JSON.parse(localStorage.getItem('vidyutUsageData') || 'null') || { ...defaultUsage };
+            return { savedProfile, savedUsage };
+        }
+
+        function saveUsageData(data) {
+            localStorage.setItem('vidyutUsageData', JSON.stringify(data));
+        }
+
+        function displayUserId(profile) {
+            if (profile.userId && String(profile.userId).trim()) return String(profile.userId).trim();
+            if (profile.email) return profile.email;
+            return 'Not set';
+        }
+
+        function populateHeader(profile) {
+            document.getElementById('headerUserId').textContent = displayUserId(profile);
+            document.getElementById('headerUserName').textContent = profile.name || defaultProfile.name;
+
+            const initials = (profile.name || 'U')
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(function (p) { return p[0].toUpperCase(); })
+                .join('') || 'U';
+            document.getElementById('avatarBtn').textContent = initials;
+        }
+
+        function populateDrawer(profile) {
+            document.getElementById('drawerUserId').textContent = displayUserId(profile);
+            document.getElementById('drawerName').textContent = profile.name || defaultProfile.name;
+            document.getElementById('drawerEmail').textContent = profile.email || '—';
+            document.getElementById('drawerPhone').textContent = profile.phone || '—';
+            document.getElementById('drawerRole').textContent = profile.role || '—';
+            document.getElementById('drawerDepartment').textContent = profile.department || '—';
+        }
+
+        function setDrawerOpen(open) {
+            var drawer = document.getElementById('userDrawer');
+            var overlay = document.getElementById('drawerOverlay');
+            var btn = document.getElementById('avatarBtn');
+            drawer.classList.toggle('open', open);
+            overlay.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+        }
+
+        function setWalletOpen(open) {
+            document.getElementById('walletModal').classList.toggle('open', open);
+        }
+
+        function updateWalletModal(usage) {
+            document.getElementById('walletModalBalance').textContent = 'Rs. ' + usage.walletBalance.toLocaleString();
+            document.getElementById('walletModalDays').textContent = usage.meterDaysLeft + ' days';
+            document.getElementById('walletModalMeterFill').style.width = usage.meterPercent + '%';
+        }
+
+        function updateSubmitStatus(lastSubmittedAt) {
+            var status = document.getElementById('submitStatus');
+            if (!lastSubmittedAt) {
+                status.textContent = 'Next auto submit in 24 hours (from first visit or last submit).';
+                return;
+            }
+            var next = new Date(lastSubmittedAt + TWENTY_FOUR_H);
+            status.textContent = 'Last saved: ' + new Date(lastSubmittedAt).toLocaleString() + ' · Next auto submit: ' + next.toLocaleString();
+        }
+
+        function computeLiveDisplay(usage) {
+            var base = typeof usage.liveBase === 'number' ? usage.liveBase : usage.dailyUnits;
+            var drift = (Date.now() % 7000) / 7000 * 0.12;
+            return Number((base + drift).toFixed(2));
+        }
+
+        function refreshLiveDisplay() {
+            var data = loadStoredData();
+            var v = computeLiveDisplay(data.savedUsage);
+            document.getElementById('liveUnits').textContent = v.toFixed(2);
+        }
+
+        function submitDailyUsage(autoSubmitted) {
+            var data = loadStoredData();
+            var u = data.savedUsage;
+            var nextDaily = Number((u.dailyUnits + (autoSubmitted ? 0.35 : 0.25)).toFixed(2));
+            var weekly = u.weekly.slice(-6).concat(nextDaily);
+            var nextUsage = {
+                walletBalance: Math.max(u.walletBalance - (autoSubmitted ? 55 : 40), 0),
+                meterPercent: Math.max(u.meterPercent - (autoSubmitted ? 2 : 1), 5),
+                meterDaysLeft: Math.max(u.meterDaysLeft - (autoSubmitted ? 1 : 0), 1),
+                dailyUnits: nextDaily,
+                weekly: weekly,
+                lastSubmittedAt: Date.now(),
+                liveBase: nextDaily
+            };
+            saveUsageData(nextUsage);
+            updateSubmitStatus(nextUsage.lastSubmittedAt);
+            updateWalletModal(nextUsage);
+            drawWeeklyBarChart(nextUsage.weekly);
+            if (autoSubmitted) {
+                document.getElementById('submitStatus').textContent = 'Auto-submitted after 24 hours. Today’s reading was saved.';
+            }
+            refreshLiveDisplay();
+        }
+
+        function scheduleAutoSubmit() {
+            var data = loadStoredData();
+            var last = data.savedUsage.lastSubmittedAt;
+            if (!last) {
+                var u = data.savedUsage;
+                saveUsageData(Object.assign({}, u, { lastSubmittedAt: Date.now() }));
+                updateSubmitStatus(Date.now());
+                return;
+            }
+            if (Date.now() - last >= TWENTY_FOUR_H) {
+                submitDailyUsage(true);
+            } else {
+                updateSubmitStatus(last);
+            }
+        }
+
+        function drawWeeklyBarChart(values) {
+            var canvas = document.getElementById('weeklyBarChart');
+            var ctx = canvas.getContext('2d');
+            var labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            var w = canvas.width;
+            var h = canvas.height;
+            var pad = 44;
+            var maxVal = Math.max.apply(null, values.concat([8]));
+            var barGap = 12;
+            var chartW = w - pad * 2;
+            var barW = (chartW - barGap * (values.length - 1)) / values.length;
+
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+            ctx.lineWidth = 1;
+            for (var g = 0; g < 5; g++) {
+                var y = pad + ((h - pad * 2) / 4) * g;
+                ctx.beginPath();
+                ctx.moveTo(pad, y);
+                ctx.lineTo(w - pad, y);
+                ctx.stroke();
+            }
+
+            for (var i = 0; i < values.length; i++) {
+                var val = values[i];
+                var bh = ((val / maxVal) * (h - pad * 2));
+                var x = pad + i * (barW + barGap);
+                var y = h - pad - bh;
+                var grad = ctx.createLinearGradient(0, y, 0, h - pad);
+                grad.addColorStop(0, '#7dd3fc');
+                grad.addColorStop(1, '#2563eb');
+                ctx.fillStyle = grad;
+                ctx.fillRect(x, y, barW, bh);
+
+                ctx.fillStyle = 'rgba(241,245,249,0.88)';
+                ctx.font = '12px Poppins';
+                ctx.textAlign = 'center';
+                ctx.fillText(val.toFixed(1), x + barW / 2, y - 8);
+                ctx.fillText(labels[i], x + barW / 2, h - pad + 22);
+            }
+        }
+
+        function applyBackground() {
+            var custom = localStorage.getItem('userPanelBgDataUrl');
+            if (custom && custom.indexOf('data:image') === 0) {
+                document.documentElement.style.setProperty('--bg-cover', 'url("' + custom.replace(/"/g, '\\"') + '")');
+                return;
+            }
+            var probe = new Image();
+            probe.onload = function () {
+                document.documentElement.style.setProperty('--bg-cover', "url('user-dashboard-custom.jpg')");
+            };
+            probe.src = 'user-dashboard-custom.jpg';
+        }
+
+        document.getElementById('avatarBtn').addEventListener('click', function () {
+            setDrawerOpen(true);
+        });
+        document.getElementById('drawerOverlay').addEventListener('click', function () {
+            setDrawerOpen(false);
+        });
+        document.getElementById('drawerClose').addEventListener('click', function () {
+            setDrawerOpen(false);
+        });
+
+        document.getElementById('walletBtn').addEventListener('click', function () {
+            var data = loadStoredData();
+            updateWalletModal(data.savedUsage);
+            setWalletOpen(true);
+        });
+        document.getElementById('walletModalClose').addEventListener('click', function () {
+            setWalletOpen(false);
+        });
+        document.getElementById('walletModal').addEventListener('click', function (e) {
+            if (e.target.id === 'walletModal') setWalletOpen(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                setDrawerOpen(false);
+                setWalletOpen(false);
+            }
+        });
+
+        window.addEventListener('load', function () {
+            applyBackground();
+            var data = loadStoredData();
+            populateHeader(data.savedProfile);
+            populateDrawer(data.savedProfile);
+            updateWalletModal(data.savedUsage);
+            updateSubmitStatus(data.savedUsage.lastSubmittedAt);
+            drawWeeklyBarChart(data.savedUsage.weekly);
+            scheduleAutoSubmit();
+            refreshLiveDisplay();
+            liveTimer = setInterval(refreshLiveDisplay, 2000);
+            autoCheckTimer = setInterval(function () {
+                var d = loadStoredData();
+                if (!d.savedUsage.lastSubmittedAt || (Date.now() - d.savedUsage.lastSubmittedAt >= TWENTY_FOUR_H)) {
+                    submitDailyUsage(true);
+                }
+            }, 60 * 1000);
+        });
+    </script>
+</body>
+</html>

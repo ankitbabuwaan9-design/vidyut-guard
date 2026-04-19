@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Operations - Vidyut Guard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8eef7;
+            padding: 24px 18px 40px;
+        }
+
+        .wrap { max-width: 1280px; margin: 0 auto; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .left-col {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .logo-btn {
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(145deg, rgba(79, 172, 254, 0.35), rgba(0, 242, 254, 0.2));
+            color: #fff;
+            font-size: 1.6rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .logo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(79, 172, 254, 0.25);
+        }
+
+        .dept-id-line {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(232, 238, 247, 0.55);
+            margin-bottom: 4px;
+        }
+
+        .title-area h1 {
+            font-size: 1.45rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .loc-line {
+            font-size: 0.92rem;
+            color: rgba(232, 238, 247, 0.82);
+            margin-bottom: 6px;
+            line-height: 1.45;
+        }
+
+        .district-line {
+            font-size: 0.88rem;
+            color: rgba(232, 238, 247, 0.72);
+            line-height: 1.5;
+        }
+
+        .district-line strong { color: #7dd3fc; font-weight: 500; }
+
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            min-width: 220px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .pill:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .lb-card {
+            display: block;
+            width: 100%;
+            max-width: 320px;
+            text-align: left;
+            text-decoration: none;
+            color: inherit;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(254, 240, 138, 0.35);
+            border-radius: 18px;
+            padding: 16px 18px;
+            transition: transform 0.2s, border-color 0.2s, background 0.2s;
+        }
+
+        .lb-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(253, 224, 71, 0.55);
+        }
+
+        .lb-card h2 {
+            font-size: 1rem;
+            color: #fef08a;
+            margin-bottom: 4px;
+        }
+
+        .lb-card p {
+            font-size: 0.8rem;
+            color: rgba(232, 238, 247, 0.65);
+            line-height: 1.45;
+        }
+
+        .lb-card .go {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #7dd3fc;
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 80;
+        }
+
+        .drawer-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: min(380px, 92vw);
+            height: 100%;
+            background: rgba(15, 23, 42, 0.97);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.4);
+            transform: translateX(-105%);
+            transition: transform 0.28s ease;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 20px 28px;
+        }
+
+        .drawer.open { transform: translateX(0); }
+
+        .drawer-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .drawer-head h2 { font-size: 1.05rem; font-weight: 600; }
+
+        .icon-btn {
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .drawer-scroll {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 4px;
+        }
+
+        .detail-row {
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .detail-row span {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(232, 238, 247, 0.55);
+            margin-bottom: 4px;
+        }
+
+        .detail-row strong {
+            font-size: 0.92rem;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 22px;
+            padding: 22px 24px;
+            margin-bottom: 22px;
+        }
+
+        .section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .section .hint {
+            font-size: 0.85rem;
+            color: rgba(232, 238, 247, 0.6);
+            margin-bottom: 18px;
+        }
+
+        .map-wrap {
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            height: 420px;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        #deptMap { width: 100%; height: 100%; }
+
+        .map-fallback {
+            display: none;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+            color: rgba(232, 238, 247, 0.75);
+            font-size: 0.9rem;
+        }
+
+        .map-fallback.show { display: flex; }
+
+        .map-fallback a { color: #7dd3fc; margin-top: 10px; }
+
+        .sr-col {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: #94a3b8;
+            width: 56px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+        .power-office { color: #7dd3fc; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="header">
+            <div class="left-col">
+                <button type="button" class="logo-btn" id="logoBtn" title="Department details" aria-expanded="false" aria-controls="deptDrawer">⚡</button>
+                <div class="title-area">
+                    <div class="dept-id-line" id="headerDeptId">Department ID</div>
+                    <h1 id="deptDisplayName">Distribution Office</h1>
+                    <p class="loc-line" id="headerLocation"></p>
+                    <p class="district-line" id="districtLine"></p>
+                </div>
+            </div>
+            <div class="right-col">
+                <a class="pill" href="index.html">Back to home</a>
+                <a class="lb-card" href="transformer-leaderboard.html">
+                    <h2>Transformer leaderboard</h2>
+                    <p>Open the full district view: theft ranking, heat map, and map pins.</p>
+                    <div class="go">Open page →</div>
+                </a>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>Transformers on map</h2>
+            <p class="hint">All transformers with demo coordinates. Use the same Google Maps API key as in <code>index.html</code> (replace <code>YOUR_API_KEY</code>).</p>
+            <div class="map-wrap">
+                <div id="deptMap"></div>
+                <div class="map-fallback" id="deptMapFallback">
+                    <p>Google Maps could not load (check API key and billing).</p>
+                    <a id="deptOsmLink" href="#" target="_blank" rel="noopener">Open approximate area in OpenStreetMap</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Transformers by area</h2>
+            <p class="hint" id="tableHint">Sorted by area. Serial numbers are stable row IDs for each transformer in this list.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sr. no.</th>
+                            <th>Area</th>
+                            <th>Transformer</th>
+                            <th>Power from office</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transformerTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+    <aside class="drawer" id="deptDrawer" role="dialog" aria-label="Department details">
+        <div class="drawer-head">
+            <h2>Department details</h2>
+            <button type="button" class="icon-btn" id="drawerClose" aria-label="Close">×</button>
+        </div>
+        <div class="drawer-scroll">
+            <div class="detail-row"><span>Department name</span><strong id="drawerName">—</strong></div>
+            <div class="detail-row"><span>Department ID</span><strong id="drawerDeptId">—</strong></div>
+            <div class="detail-row"><span>Location</span><strong id="drawerLocation">—</strong></div>
+            <div class="detail-row"><span>District / region</span><strong id="drawerDistrict">—</strong></div>
+            <div class="detail-row"><span>Email</span><strong id="drawerEmail">—</strong></div>
+            <div class="detail-row"><span>Phone</span><strong id="drawerPhone">—</strong></div>
+            <div class="detail-row"><span>Department type</span><strong id="drawerType">—</strong></div>
+            <div class="detail-row"><span>Description</span><strong id="drawerDesc">—</strong></div>
+        </div>
+    </aside>
+
+    <script>
+        var MAP_CENTER = { lat: 22.5726, lng: 88.3639 };
+        var deptMapInitDone = false;
+
+        var defaultDept = {
+            name: 'Regional Distribution Office',
+            location: 'Central District Grid',
+            email: '',
+            deptType: 'power',
+            phone: '',
+            description: '',
+            deptId: ''
+        };
+
+        var demoTransformers = [
+            { area: 'North Zone', id: 'TR-N04', powerKw: 1180, theft: 22, officeMw: 0.95, lat: 22.62, lng: 88.30 },
+            { area: 'Industrial Park', id: 'TR-IP02', powerKw: 1420, theft: 31, officeMw: 1.1, lat: 22.54, lng: 88.42 },
+            { area: 'East Suburb', id: 'TR-E11', powerKw: 890, theft: 14, officeMw: 0.72, lat: 22.58, lng: 88.45 },
+            { area: 'West Market', id: 'TR-W07', powerKw: 760, theft: 9, officeMw: 0.65, lat: 22.56, lng: 88.28 },
+            { area: 'South Village', id: 'TR-S03', powerKw: 520, theft: 6, officeMw: 0.48, lat: 22.48, lng: 88.35 },
+            { area: 'Harbor Line', id: 'TR-H09', powerKw: 1310, theft: 28, officeMw: 1.0, lat: 22.51, lng: 88.39 },
+            { area: 'Hillside', id: 'TR-HL01', powerKw: 410, theft: 4, officeMw: 0.35, lat: 22.65, lng: 88.33 },
+            { area: 'North Zone', id: 'TR-N01', powerKw: 640, theft: 11, officeMw: 0.55, lat: 22.60, lng: 88.32 }
+        ];
+
+        function loadDepartmentProfile() {
+            try {
+                var raw = localStorage.getItem('vidyutDepartmentProfile');
+                if (!raw) return Object.assign({}, defaultDept);
+                var parsed = JSON.parse(raw);
+                return {
+                    name: parsed.name || defaultDept.name,
+                    location: parsed.location || defaultDept.location,
+                    email: parsed.email || '',
+                    deptType: parsed.deptType || 'power',
+                    phone: parsed.phone || '',
+                    description: parsed.description || '',
+                    deptId: parsed.deptId || ''
+                };
+            } catch (e) {
+                return Object.assign({}, defaultDept);
+            }
+        }
+
+        function districtParts(location) {
+            if (!location || !location.trim()) {
+                return { html: 'District not set — update registration with your service area.', plain: '—' };
+            }
+            var parts = location.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+            if (parts.length >= 2) {
+                var district = parts[parts.length - 1];
+                return {
+                    html: '<strong>District / region:</strong> ' + district + ' · <strong>Full address:</strong> ' + location,
+                    plain: district
+                };
+            }
+            return {
+                html: '<strong>District / location:</strong> ' + location,
+                plain: location
+            };
+        }
+
+        function showDeptMapFallback() {
+            deptMapInitDone = true;
+            document.getElementById('deptMap').style.display = 'none';
+            document.getElementById('deptMapFallback').classList.add('show');
+            document.getElementById('deptOsmLink').href = 'https://www.openstreetmap.org/?mlat=' + MAP_CENTER.lat + '&mlon=' + MAP_CENTER.lng + '#map=12/' + MAP_CENTER.lat + '/' + MAP_CENTER.lng;
+        }
+
+        function initDeptMap() {
+            var mapEl = document.getElementById('deptMap');
+            if (typeof google === 'undefined' || !google.maps) {
+                showDeptMapFallback();
+                return;
+            }
+            try {
+                var map = new google.maps.Map(mapEl, {
+                    center: MAP_CENTER,
+                    zoom: 11,
+                    styles: [{ featureType: 'poi', stylers: [{ visibility: 'simplified' }] }],
+                    mapTypeControl: false
+                });
+                var bounds = new google.maps.LatLngBounds();
+                demoTransformers.forEach(function (t) {
+                    var pos = { lat: t.lat, lng: t.lng };
+                    bounds.extend(pos);
+                    new google.maps.Marker({
+                        position: pos,
+                        map: map,
+                        title: t.id + ' — ' + t.area
+                    });
+                });
+                map.fitBounds(bounds);
+                deptMapInitDone = true;
+            } catch (e) {
+                showDeptMapFallback();
+            }
+        }
+
+        window.initDeptMap = initDeptMap;
+
+        function renderTable(rows) {
+            var sorted = rows.slice().sort(function (a, b) {
+                if (a.area === b.area) return a.id.localeCompare(b.id);
+                return a.area.localeCompare(b.area);
+            });
+            var tbody = document.getElementById('transformerTable');
+            tbody.innerHTML = '';
+            for (var i = 0; i < sorted.length; i++) {
+                var r = sorted[i];
+                var tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td class="sr-col">' + (i + 1) + '</td>' +
+                    '<td>' + r.area + '</td>' +
+                    '<td><strong>' + r.id + '</strong></td>' +
+                    '<td class="power-office">' + r.officeMw + ' MW</td>';
+                tbody.appendChild(tr);
+            }
+        }
+
+        function setDrawerOpen(open) {
+            document.getElementById('deptDrawer').classList.toggle('open', open);
+            document.getElementById('drawerOverlay').classList.toggle('open', open);
+            document.getElementById('logoBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.getElementById('drawerOverlay').setAttribute('aria-hidden', open ? 'false' : 'true');
+        }
+
+        function fillDrawer(profile) {
+            var d = districtParts(profile.location);
+            document.getElementById('drawerName').textContent = profile.name || '—';
+            document.getElementById('drawerDeptId').textContent = profile.deptId || 'Not set (register or log in as department)';
+            document.getElementById('drawerLocation').textContent = profile.location || '—';
+            document.getElementById('drawerDistrict').textContent = d.plain;
+            document.getElementById('drawerEmail').textContent = profile.email || '—';
+            document.getElementById('drawerPhone').textContent = profile.phone || '—';
+            document.getElementById('drawerType').textContent = profile.deptType || '—';
+            document.getElementById('drawerDesc').textContent = profile.description || '—';
+        }
+
+        document.getElementById('logoBtn').addEventListener('click', function () {
+            setDrawerOpen(true);
+        });
+        document.getElementById('drawerOverlay').addEventListener('click', function () {
+            setDrawerOpen(false);
+        });
+        document.getElementById('drawerClose').addEventListener('click', function () {
+            setDrawerOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setDrawerOpen(false);
+        });
+
+        window.addEventListener('load', function () {
+            var profile = loadDepartmentProfile();
+            document.getElementById('deptDisplayName').textContent = profile.name;
+            document.getElementById('headerDeptId').textContent = profile.deptId ? 'Department ID: ' + profile.deptId : 'Department ID: not set';
+            document.getElementById('headerLocation').innerHTML = profile.location
+                ? '<strong>Location:</strong> ' + profile.location
+                : '<strong>Location:</strong> not set';
+            var d = districtParts(profile.location);
+            document.getElementById('districtLine').innerHTML = d.html;
+
+            fillDrawer(profile);
+
+            var hint = document.getElementById('tableHint');
+            hint.textContent = 'Sorted by area. Serial numbers follow this sorted order. Power from office is sanctioned supply (MW).';
+            if (profile.location && profile.location.trim()) {
+                hint.textContent += ' Registered office: ' + profile.location.trim() + '.';
+            }
+
+            renderTable(demoTransformers);
+
+            var sumLat = 0, sumLng = 0;
+            demoTransformers.forEach(function (t) { sumLat += t.lat; sumLng += t.lng; });
+            MAP_CENTER = { lat: sumLat / demoTransformers.length, lng: sumLng / demoTransformers.length };
+
+            setTimeout(function () {
+                if (!deptMapInitDone) showDeptMapFallback();
+            }, 12000);
+
+            var s = document.createElement('script');
+            s.src = 'https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initDeptMap';
+            s.async = true;
+            s.defer = true;
+            s.onerror = showDeptMapFallback;
+            document.head.appendChild(s);
+        });
+    </script>
+</body>
+</html>

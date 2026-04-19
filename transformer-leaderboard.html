@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformer theft leaderboard - Vidyut Guard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            color: #e8eef7;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .bg-anim {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: linear-gradient(-42deg, #0c1222, #1e1b4b, #0f3460, #312e81, #134e4a);
+            background-size: 420% 420%;
+            animation: bgShift 22s ease infinite;
+        }
+
+        @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-anim::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 30%, rgba(79, 172, 254, 0.18), transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 70%, rgba(244, 63, 94, 0.12), transparent 45%);
+            animation: pulseGlow 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from { opacity: 0.6; }
+            to { opacity: 1; }
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.35;
+            z-index: -1;
+            animation: floatOrb 14s ease-in-out infinite;
+        }
+
+        .orb1 { width: 280px; height: 280px; background: #3b82f6; top: -40px; right: -60px; animation-delay: 0s; }
+        .orb2 { width: 220px; height: 220px; background: #f43f5e; bottom: 10%; left: -40px; animation-delay: -4s; }
+        .orb3 { width: 180px; height: 180px; background: #22d3ee; top: 40%; left: 35%; animation-delay: -7s; }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(24px, -18px) scale(1.05); }
+            66% { transform: translate(-16px, 12px) scale(0.95); }
+        }
+
+        .shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 22px 16px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .top h1 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            max-width: 640px;
+            line-height: 1.35;
+        }
+
+        .top .sub {
+            font-size: 0.88rem;
+            color: rgba(232, 238, 247, 0.7);
+            margin-top: 6px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            color: #fff;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .pill:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .card {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(12px);
+        }
+
+        .card h2 {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .hint {
+            font-size: 0.84rem;
+            color: rgba(232, 238, 247, 0.62);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .rank-table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        th, td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        th {
+            color: #94a3b8;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        tbody tr:hover td { background: rgba(255, 255, 255, 0.04); }
+
+        .theft-hot {
+            color: #fecaca;
+            font-weight: 700;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 720px) {
+            .heatmap-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .cell {
+            border-radius: 12px;
+            padding: 14px 8px;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.15s;
+        }
+
+        .cell:hover { transform: scale(1.04); }
+
+        .h-low { background: rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+        .h-mid { background: rgba(234, 179, 8, 0.42); color: #fef9c3; }
+        .h-high { background: rgba(249, 115, 22, 0.48); color: #ffedd5; }
+        .h-theft { background: rgba(239, 68, 68, 0.58); color: #fecaca; box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.45); }
+
+        .cell small { display: block; font-weight: 400; font-size: 0.65rem; margin-top: 4px; opacity: 0.92; }
+
+        .map-wrap {
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            height: 420px;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        #map { width: 100%; height: 100%; }
+
+        .map-fallback {
+            display: none;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+            color: rgba(232, 238, 247, 0.75);
+            font-size: 0.9rem;
+        }
+
+        .map-fallback.show { display: flex; }
+
+        .map-fallback a { color: #7dd3fc; margin-top: 10px; }
+
+        .sr { font-variant-numeric: tabular-nums; font-weight: 700; color: #94a3b8; width: 48px; }
+    </style>
+</head>
+<body>
+    <div class="bg-anim"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <div class="shell">
+        <header class="top">
+            <div>
+                <h1 id="pageTitle">District transformer theft leaderboard</h1>
+                <p class="sub" id="pageSub">Sorted by highest estimated theft first. Heat map highlights higher-risk grid cells.</p>
+            </div>
+            <a class="pill" href="department-dashboard.html">← Back to department</a>
+        </header>
+
+        <section class="card">
+            <h2>Leaderboard (theft % · descending)</h2>
+            <p class="hint">Serial numbers reflect theft rank (1 = highest theft risk in this demo dataset).</p>
+            <div class="rank-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sr. no.</th>
+                            <th>Transformer</th>
+                            <th>Area</th>
+                            <th>Theft %</th>
+                            <th>Draw (kW)</th>
+                            <th>Office power</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>District theft heat map</h2>
+            <p class="hint">Cells with deeper red correlate with higher combined theft score and abnormal draw in this district view.</p>
+            <div class="heatmap-grid" id="heatmapGrid"></div>
+        </section>
+
+        <section class="card">
+            <h2 style="text-align: center;">Transformers on map</h2>
+            <p class="hint" style="text-align: center;">Pins show each transformer in the district. Replace YOUR_API_KEY in <code>index.html</code> style with a valid key for live Google Maps.</p>
+            <div class="map-wrap">
+                <div id="map"></div>
+                <div class="map-fallback" id="mapFallback">
+                    <p>Google Maps could not load (check API key and billing).</p>
+                    <a id="osmLink" href="#" target="_blank" rel="noopener">Open approximate area in OpenStreetMap</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        var MAP_CENTER = { lat: 22.5726, lng: 88.3639 };
+        var mapInitDone = false;
+
+        var demoTransformers = [
+            { area: 'North Zone', id: 'TR-N04', powerKw: 1180, theft: 22, officeMw: 0.95, lat: 22.62, lng: 88.30 },
+            { area: 'Industrial Park', id: 'TR-IP02', powerKw: 1420, theft: 31, officeMw: 1.1, lat: 22.54, lng: 88.42 },
+            { area: 'East Suburb', id: 'TR-E11', powerKw: 890, theft: 14, officeMw: 0.72, lat: 22.58, lng: 88.45 },
+            { area: 'West Market', id: 'TR-W07', powerKw: 760, theft: 9, officeMw: 0.65, lat: 22.56, lng: 88.28 },
+            { area: 'South Village', id: 'TR-S03', powerKw: 520, theft: 6, officeMw: 0.48, lat: 22.48, lng: 88.35 },
+            { area: 'Harbor Line', id: 'TR-H09', powerKw: 1310, theft: 28, officeMw: 1.0, lat: 22.51, lng: 88.39 },
+            { area: 'Hillside', id: 'TR-HL01', powerKw: 410, theft: 4, officeMw: 0.35, lat: 22.65, lng: 88.33 },
+            { area: 'North Zone', id: 'TR-N01', powerKw: 640, theft: 11, officeMw: 0.55, lat: 22.60, lng: 88.32 }
+        ];
+
+        function loadDepartmentProfile() {
+            try {
+                var raw = localStorage.getItem('vidyutDepartmentProfile');
+                if (!raw) return { name: 'Department', location: '', district: '' };
+                var p = JSON.parse(raw);
+                var loc = (p.location || '').trim();
+                var parts = loc.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+                var district = parts.length >= 2 ? parts[parts.length - 1] : loc;
+                return {
+                    name: p.name || 'Department',
+                    location: loc,
+                    district: district,
+                    deptId: p.deptId || ''
+                };
+            } catch (e) {
+                return { name: 'Department', location: '', district: '' };
+            }
+        }
+
+        function heatClass(theft, powerKw) {
+            var score = theft + (powerKw > 1000 ? 8 : 0);
+            if (score >= 32) return 'h-theft';
+            if (score >= 22) return 'h-high';
+            if (score >= 14) return 'h-mid';
+            return 'h-low';
+        }
+
+        function renderHeatmap(rows) {
+            var cells = rows.slice(0, 12);
+            while (cells.length < 12) {
+                cells.push({ id: '—', powerKw: 0, theft: 0, area: '' });
+            }
+            var grid = document.getElementById('heatmapGrid');
+            grid.innerHTML = '';
+            for (var i = 0; i < 12; i++) {
+                var r = cells[i];
+                var cls = heatClass(r.theft || 0, r.powerKw || 0);
+                var div = document.createElement('div');
+                div.className = 'cell ' + cls;
+                var label = r.area ? r.area.split(' ')[0] : 'Zone';
+                div.innerHTML = (r.id || '—') + '<small>' + label + (r.theft ? ' · ' + r.theft + '%' : '') + '</small>';
+                grid.appendChild(div);
+            }
+        }
+
+        function renderRankTable(rows) {
+            var sorted = rows.slice().sort(function (a, b) { return b.theft - a.theft || b.powerKw - a.powerKw; });
+            var tbody = document.getElementById('rankBody');
+            tbody.innerHTML = '';
+            for (var i = 0; i < sorted.length; i++) {
+                var r = sorted[i];
+                var tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td class="sr">' + (i + 1) + '</td>' +
+                    '<td><strong>' + r.id + '</strong></td>' +
+                    '<td>' + r.area + '</td>' +
+                    '<td class="theft-hot">' + r.theft + '%</td>' +
+                    '<td>' + r.powerKw.toLocaleString() + '</td>' +
+                    '<td>' + r.officeMw + ' MW</td>';
+                tbody.appendChild(tr);
+            }
+        }
+
+        function showMapFallback() {
+            mapInitDone = true;
+            var mapEl = document.getElementById('map');
+            mapEl.style.display = 'none';
+            var fb = document.getElementById('mapFallback');
+            fb.classList.add('show');
+            document.getElementById('osmLink').href = 'https://www.openstreetmap.org/?mlat=' + MAP_CENTER.lat + '&mlon=' + MAP_CENTER.lng + '#map=12/' + MAP_CENTER.lat + '/' + MAP_CENTER.lng;
+        }
+
+        function initMap() {
+            var mapEl = document.getElementById('map');
+            if (typeof google === 'undefined' || !google.maps) {
+                showMapFallback();
+                return;
+            }
+            try {
+                var map = new google.maps.Map(mapEl, {
+                    center: MAP_CENTER,
+                    zoom: 11,
+                    styles: [{ featureType: 'poi', stylers: [{ visibility: 'simplified' }] }],
+                    mapTypeControl: false
+                });
+                var bounds = new google.maps.LatLngBounds();
+                demoTransformers.forEach(function (t) {
+                    var pos = { lat: t.lat, lng: t.lng };
+                    bounds.extend(pos);
+                    new google.maps.Marker({
+                        position: pos,
+                        map: map,
+                        title: t.id + ' — ' + t.area + ' (' + t.theft + '% theft)'
+                    });
+                });
+                map.fitBounds(bounds);
+                mapInitDone = true;
+            } catch (e) {
+                showMapFallback();
+            }
+        }
+
+        window.initMap = initMap;
+
+        window.addEventListener('load', function () {
+            var profile = loadDepartmentProfile();
+            var dlabel = profile.district || profile.location || 'District';
+            document.getElementById('pageTitle').textContent = dlabel + ' — transformer theft leaderboard';
+            document.getElementById('pageSub').textContent = 'Department: ' + profile.name + (profile.deptId ? ' · ID: ' + profile.deptId : '');
+
+            renderRankTable(demoTransformers);
+            renderHeatmap(demoTransformers);
+
+            var sumLat = 0, sumLng = 0;
+            demoTransformers.forEach(function (t) { sumLat += t.lat; sumLng += t.lng; });
+            MAP_CENTER = { lat: sumLat / demoTransformers.length, lng: sumLng / demoTransformers.length };
+
+            setTimeout(function () {
+                if (!mapInitDone) showMapFallback();
+            }, 12000);
+
+            var s = document.createElement('script');
+            s.src = 'https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap';
+            s.async = true;
+            s.defer = true;
+            s.onerror = showMapFallback;
+            document.head.appendChild(s);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Vidyut Guard</title>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://img.freepik.com/premium-vector/blue-power-symbol-electric-glow-realistic-lightning-poster-bolt-energy-electricity-vector-illustration_159025-3675.jpg?semt=ais_hybrid&w=740&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.15;
+            z-index: 0;
+            animation: zoomInOut 6s ease-in-out infinite;
+        }
+
+        @keyframes zoomInOut {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .logo::before {
+            content: '⚡';
+            margin-right: 0.5rem;
+        }
+
+        .auth-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .login-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+
+        .login-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .register-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .register-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main section */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            padding-top: 6rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 1s ease-in-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        /* Dashboard Section */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .login-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .login-card:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-card.selected {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            border-color: rgba(255, 255, 255, 0.8);
+            color: white;
+        }
+
+        .login-icon {
+            font-size: 3.5rem;
+        }
+
+        .login-label {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* Form Section */
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Captcha Section */
+        .captcha-container {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .captcha-box {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            letter-spacing: 0.5rem;
+            font-family: 'Courier New', monospace;
+            user-select: none;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .captcha-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .captcha-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .captcha-input-group input {
+            flex: 1;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-direction: column;
+        }
+
+        .btn-back {
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.02);
+        }
+
+        .btn-login {
+            padding: 0.75rem;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-login:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-continue {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+            margin-top: 1.5rem;
+        }
+
+        .btn-continue:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-continue:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            padding: 2rem;
+        }
+
+        .success-message.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 0.5rem;
+        }
+
+        .forgot-password a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .forgot-password a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .dept-register-wrap {
+            text-align: center;
+            margin-top: 1.25rem;
+        }
+
+        .dept-register-link {
+            display: inline-block;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.08);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dept-register-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            color: #ff6b6b;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .login-options {
+                grid-template-columns: 1fr;
+            }
+
+            .captcha-box {
+                font-size: 1.5rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <nav>
+        <div class="logo" onclick="redirectHome()">Vidyut Guard</div>
+        <div class="auth-links">
+            <a href="register.html" class="register-link">Register</a>
+        </div>
+    </nav>
+
+    <!-- Main Section -->
+    <main>
+        <div class="container">
+            <h1>Login</h1>
+            <p class="subtitle">Choose your login type to continue</p>
+
+            <!-- Login Dashboard Section -->
+            <div id="dashboard" class="dashboard active">
+                <!-- Login Options -->
+                <div class="login-options">
+                    <!-- Department Login -->
+                    <div class="login-card selected" onclick="selectLoginType(0)">
+                        <div class="login-icon">🏢</div>
+                        <div class="login-label">Department</div>
+                    </div>
+
+                    <!-- User Login -->
+                    <div class="login-card" onclick="selectLoginType(1)">
+                        <div class="login-icon">👤</div>
+                        <div class="login-label">User</div>
+                    </div>
+                </div>
+
+                <button class="btn-continue" onclick="proceedToLogin()">Continue</button>
+            </div>
+
+            <!-- Department Login Form -->
+            <div id="deptLoginForm" class="form-section">
+                <h2 style="color: white; text-align: center; margin-bottom: 1.5rem;">Department Login</h2>
+                
+                <div id="errorMsg" class="error-message"></div>
+
+                <div class="form-group">
+                    <label>Department ID *</label>
+                    <input type="text" id="deptId" placeholder="Enter your department ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="deptPassword" placeholder="Enter your password" required>
+                    <div class="forgot-password">
+                        <a href="#">Forgot password?</a>
+                    </div>
+                </div>
+
+                <!-- CAPTCHA Section -->
+                <div class="captcha-container">
+                    <label style="color: rgba(255, 255, 255, 0.9); display: block; margin-bottom: 0.5rem; font-weight: 500;">Verify CAPTCHA *</label>
+                    <div class="captcha-box" id="captchaCode"></div>
+                    <div class="captcha-controls">
+                        <button class="refresh-btn" onclick="refreshCaptcha()">🔄 Refresh</button>
+                    </div>
+                    <div class="captcha-input-group" style="margin-top: 1rem;">
+                        <input type="text" id="captchaInput" placeholder="Enter CAPTCHA code" required>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-back" onclick="goBackDashboard()">Back</button>
+                    <button class="btn-login" onclick="submitDeptLogin()">Login</button>
+                </div>
+                <div class="dept-register-wrap">
+                    <a href="register.html" class="dept-register-link">Register department</a>
+                </div>
+            </div>
+
+            <!-- User Login Form -->
+            <div id="userLoginForm" class="form-section">
+                <h2 style="color: white; text-align: center; margin-bottom: 1.5rem;">User Login</h2>
+                
+                <div id="errorMsgUser" class="error-message"></div>
+
+                <div class="form-group">
+                    <label>User ID *</label>
+                    <input type="text" id="userId" placeholder="Enter your user ID or email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="userPassword" placeholder="Enter your password" required>
+                    <div class="forgot-password">
+                        <a href="#">Forgot password?</a>
+                    </div>
+                </div>
+
+                <!-- CAPTCHA Section -->
+                <div class="captcha-container">
+                    <label style="color: rgba(255, 255, 255, 0.9); display: block; margin-bottom: 0.5rem; font-weight: 500;">Verify CAPTCHA *</label>
+                    <div class="captcha-box" id="captchaCodeUser"></div>
+                    <div class="captcha-controls">
+                        <button class="refresh-btn" onclick="refreshCaptchaUser()">🔄 Refresh</button>
+                    </div>
+                    <div class="captcha-input-group" style="margin-top: 1rem;">
+                        <input type="text" id="captchaInputUser" placeholder="Enter CAPTCHA code" required>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-back" onclick="goBackDashboard()">Back</button>
+                    <button class="btn-login" onclick="submitUserLogin()">Submit</button>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            <div id="successMessage" class="success-message">
+                <div class="success-icon">✅</div>
+                <h2 style="color: white; margin-bottom: 1rem;">Login Successful!</h2>
+                <p style="color: rgba(255, 255, 255, 0.9); margin-bottom: 1.5rem;" id="successText">You have successfully logged in.</p>
+                <button class="btn-continue" onclick="redirectDashboard()">Go to Dashboard</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let selectedLoginType = 0; // 0 = Department, 1 = User
+        let currentCaptcha = '';
+        let currentCaptchaUser = '';
+
+        // Generate random CAPTCHA code
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let captcha = '';
+            for (let i = 0; i < 6; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return captcha;
+        }
+
+        // Initialize captchas on page load
+        window.addEventListener('load', function() {
+            currentCaptcha = generateCaptcha();
+            currentCaptchaUser = generateCaptcha();
+            document.getElementById('captchaCode').textContent = currentCaptcha;
+            document.getElementById('captchaCodeUser').textContent = currentCaptchaUser;
+        });
+
+        // Refresh CAPTCHA for department login
+        function refreshCaptcha() {
+            currentCaptcha = generateCaptcha();
+            document.getElementById('captchaCode').textContent = currentCaptcha;
+            document.getElementById('captchaInput').value = '';
+        }
+
+        // Refresh CAPTCHA for user login
+        function refreshCaptchaUser() {
+            currentCaptchaUser = generateCaptcha();
+            document.getElementById('captchaCodeUser').textContent = currentCaptchaUser;
+            document.getElementById('captchaInputUser').value = '';
+        }
+
+        // Select login type and update UI
+        function selectLoginType(type) {
+            selectedLoginType = type;
+            const cards = document.querySelectorAll('.login-card');
+            cards.forEach((card, i) => {
+                card.classList.toggle('selected', i === type);
+            });
+        }
+
+        // Proceed to login form
+        function proceedToLogin() {
+            const dashboard = document.getElementById('dashboard');
+            const deptForm = document.getElementById('deptLoginForm');
+            const userForm = document.getElementById('userLoginForm');
+
+            dashboard.classList.remove('active');
+
+            if (selectedLoginType === 0) {
+                deptForm.classList.add('active');
+                refreshCaptcha();
+            } else {
+                userForm.classList.add('active');
+                refreshCaptchaUser();
+            }
+        }
+
+        // Go back to dashboard
+        function goBackDashboard() {
+            const dashboard = document.getElementById('dashboard');
+            const deptForm = document.getElementById('deptLoginForm');
+            const userForm = document.getElementById('userLoginForm');
+            const errorMsg = document.getElementById('errorMsg');
+            const errorMsgUser = document.getElementById('errorMsgUser');
+
+            deptForm.classList.remove('active');
+            userForm.classList.remove('active');
+            dashboard.classList.add('active');
+
+            // Clear errors
+            errorMsg.classList.remove('show');
+            errorMsgUser.classList.remove('show');
+        }
+
+        // Show error message
+        function showError(elementId, message) {
+            const errorMsg = document.getElementById(elementId);
+            errorMsg.textContent = message;
+            errorMsg.classList.add('show');
+            setTimeout(() => {
+                errorMsg.classList.remove('show');
+            }, 5000);
+        }
+
+        // Submit department login
+        function submitDeptLogin() {
+            const deptId = document.getElementById('deptId').value.trim();
+            const password = document.getElementById('deptPassword').value;
+            const captchaInput = document.getElementById('captchaInput').value.trim();
+
+            if (!deptId || !password || !captchaInput) {
+                showError('errorMsg', 'Please fill in all fields including CAPTCHA');
+                return;
+            }
+
+            if (captchaInput !== currentCaptcha) {
+                showError('errorMsg', 'Invalid CAPTCHA. Please try again.');
+                refreshCaptcha();
+                return;
+            }
+
+            // Validate department ID (basic validation)
+            if (deptId.length < 3) {
+                showError('errorMsg', 'Department ID must be at least 3 characters');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('errorMsg', 'Password must be at least 6 characters');
+                return;
+            }
+
+            // Submit login
+            const data = {
+                type: 'department',
+                deptId: deptId,
+                password: password
+            };
+
+            console.log('Department Login Data:', data);
+            const existingDept = JSON.parse(localStorage.getItem('vidyutDepartmentProfile') || '{}');
+            localStorage.setItem('vidyutDepartmentProfile', JSON.stringify({
+                ...existingDept,
+                name: existingDept.name || `Department (${deptId})`,
+                deptId: deptId,
+                location: existingDept.location || ''
+            }));
+            window.location.href = 'department-dashboard.html';
+        }
+
+        // Submit user login
+        function submitUserLogin() {
+            const userId = document.getElementById('userId').value.trim();
+            const password = document.getElementById('userPassword').value;
+            const captchaInput = document.getElementById('captchaInputUser').value.trim();
+
+            if (!userId || !password || !captchaInput) {
+                showError('errorMsgUser', 'Please fill in all fields including CAPTCHA');
+                return;
+            }
+
+            if (captchaInput !== currentCaptchaUser) {
+                showError('errorMsgUser', 'Invalid CAPTCHA. Please try again.');
+                refreshCaptchaUser();
+                return;
+            }
+
+            // Validate user ID
+            if (userId.length < 3) {
+                showError('errorMsgUser', 'User ID must be at least 3 characters');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('errorMsgUser', 'Password must be at least 6 characters');
+                return;
+            }
+
+            // Submit login
+            const data = {
+                type: 'user',
+                userId: userId,
+                password: password
+            };
+
+            console.log('User Login Data:', data);
+            const existingProfile = JSON.parse(localStorage.getItem('vidyutUserProfile') || '{}');
+            const profileName = existingProfile.name || userId.split('@')[0] || 'User';
+
+            localStorage.setItem('vidyutUserProfile', JSON.stringify({
+                ...existingProfile,
+                name: profileName,
+                email: userId.includes('@') ? userId : (existingProfile.email || ''),
+                userId: userId
+            }));
+
+            window.location.href = 'user-dashboard.html';
+        }
+
+        // Show success message
+        function showSuccessMessage(type) {
+            const deptForm = document.getElementById('deptLoginForm');
+            const userForm = document.getElementById('userLoginForm');
+            const successMessage = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+
+            deptForm.classList.remove('active');
+            userForm.classList.remove('active');
+            successMessage.classList.add('active');
+            successText.textContent = type + ' login successful! Welcome to Vidyut Guard.';
+        }
+
+        // Redirect to dashboard/home
+        function redirectDashboard() {
+            window.location.href = 'project.html';
+        }
+
+        // Redirect to home
+        function redirectHome() {
+            window.location.href = 'project.html';
+        }
+    </script>
+</body>
+</html>
